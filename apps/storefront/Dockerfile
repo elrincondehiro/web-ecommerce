@@ -27,7 +27,7 @@ ENV PNPM_HOME=/pnpm \
     COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
     ASTRO_TELEMETRY_DISABLED=1
 ENV PATH=$PNPM_HOME:$PATH
-RUN corepack enable && corepack install -g pnpm@12.10.1
+RUN corepack enable && corepack install -g pnpm@12.23.0
 WORKDIR /repo
 
 # ── deps: descarga del lockfile al store (capa válida mientras no cambie el lockfile) ────────────
@@ -36,11 +36,14 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm fetch --store-dir=/pnpm/store
 
-# ── build: install offline + astro build ─────────────────────────────────────────────────────────
+# ── build: install (del store) + astro build ─────────────────────────────────────────────────────
 FROM deps AS build
 COPY . .
+# --prefer-offline y no --offline (pnpm ≥ 12.23, Renovate #113): `install` verifica el lockfile
+# contra la política de supply-chain (minimumReleaseAge…) con los metadatos del registro, que
+# `pnpm fetch` no guarda (ERR_PNPM_NO_OFFLINE_META). Los paquetes siguen saliendo del store.
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
-    pnpm install --offline --frozen-lockfile --store-dir=/pnpm/store --filter "storefront..."
+    pnpm install --prefer-offline --frozen-lockfile --store-dir=/pnpm/store --filter "storefront..."
 
 # Se fijan en el build: dominio público (canonical, sitemap, security.allowedDomains), origen de
 # las imágenes que se optimizan, de dónde salen los datos y la API que se consulta al construir.

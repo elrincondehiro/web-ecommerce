@@ -57,6 +57,21 @@ overrides:
   # GHSA-mrwp-f3q8-3g9p alto (30-oct-2026): cabeceras sensibles y credenciales que siguen a una
   # redirección. Lo trae axios (@medusajs/telemetry, desactivada; y otras de @medusajs/*). Patch.
   "follow-redirects@>=1.16.0 <1.16.2": "1.16.3"
+  # Avisos del 1-dic-2026 (fallo del audit en GitHub tras el Renovate #113). Misma major y minor
+  # salvo donde el rango del padre lo impide; quitar cada una cuando su padre traiga la versión.
+  # cross-spawn (crítico, solo Windows con .bat): eslint ^7.0.6 (desarrollo).
+  "cross-spawn@>=7.0.0 <7.1.0": "7.1.2"
+  # ws (DoS por pongs) y engine.io (DoS en el upgrade): socket.io del servidor de previsualización
+  # de react-email (`email dev`, solo desarrollo). socket.io-adapter y engine.io 6.6.11 fijan
+  # ws ~8.21.0: se fuerza la 8.23 (misma major).
+  "ws@>=8.0.0 <8.23.0": "8.23.1"
+  "engine.io@<6.6.12": "6.6.13"
+  # minimatch (compilación cuadrática con comodines largos): glob de @sentry/bundler-plugins (build).
+  "minimatch@>=11.0.0 <=11.0.6": "11.0.10"
+  # react-router (ReDoS, DoS y prototype pollution): Admin de Medusa (@medusajs/dashboard fija
+  # react-router-dom 7.18.2). Mismo minor 7.18; se fuerzan los dos para que vayan a la par.
+  "react-router@>=6.0.0 <7.18.5": "7.18.7"
+  "react-router-dom@>=7.0.0 <7.18.5": "7.18.7"
   # No es de seguridad (Renovate #87, 6-nov-2026): astro 7.4.7 trae rolldown 1.3, que pide la
   # beta de @emnapi/runtime; pnpm la reutiliza para @astrojs/check (language-server) y `astro
   # check` cae al cerrar («this.bridge.deleteEnv is not a function») y pide instalarlo → falla el
