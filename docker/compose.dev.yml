@@ -22,7 +22,7 @@ services:
       retries: 20
 
   redis:
-    image: redis:8.10.3-alpine
+    image: redis:8.12.0-alpine
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     ports:
@@ -97,7 +97,7 @@ services:
   # El whsec_ para STRIPE_WEBHOOK_SECRET (apps/backend/.env):
   #   docker compose --env-file docker/.env -f docker/compose.dev.yml run --rm stripe-cli listen --print-secret
   stripe-cli:
-    image: stripe/stripe-cli:v1.55.14
+    image: stripe/stripe-cli:v1.55.15
     profiles: ["stripe"]
     command:
       - listen

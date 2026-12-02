@@ -214,7 +214,7 @@ services:
       retries: 20
 
   redis:
-    image: redis:8.10.3-alpine
+    image: redis:8.12.0-alpine
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
     volumes:

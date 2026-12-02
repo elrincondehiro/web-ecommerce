@@ -85,7 +85,7 @@ services:
   # (BEHIND_HTTPS_PROXY=false). Fuente: context7 /websites/bugsink (docker-install, settings,
   # alerts) y bugsink_conf.py de la imagen 2.6.3.
   bugsink:
-    image: bugsink/bugsink:2.6.3
+    image: bugsink/bugsink:2.7.1
     restart: unless-stopped
     mem_limit: 512m
     environment:
