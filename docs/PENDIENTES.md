@@ -68,7 +68,10 @@ pasan arreglando el tipo del `errorHandler` (`void`, src/api/middlewares.ts). An
 - revisar a mano cada widget del Admin y pasar los tests HTTP (en la prueba fallaron todos al crear
   la BD de test: investigar);
 - despliegue: copia de Redis, server y worker **a la vez** (BullMQ 6 migra los trabajos
-  programados) y **sin vuelta atrás** a 2.22 sobre el mismo Redis.
+  programados) y **sin vuelta atrás** a 2.22 sobre el mismo Redis;
+- `@rokmohar/medusa-plugin-meilisearch` → 2.5.0 o la que pida esa Medusa (va en el grupo de Medusa
+  de Renovate desde el 2-dic-2026: la 2.5.0 llegó en el PR semanal pidiendo Medusa ~2.23 y React 19
+  y se devolvió a 2.4.0).
 
 ### Umami: tamaño del script (revisar cada mes, o al salir una versión nueva)
 

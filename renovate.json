@@ -18,7 +18,11 @@
   "packageRules": [
     {
       "groupName": "medusa",
-      "matchPackageNames": ["@medusajs/**", "create-medusa-app"]
+      "matchPackageNames": [
+        "@medusajs/**",
+        "create-medusa-app",
+        "@rokmohar/medusa-plugin-meilisearch"
+      ]
     },
     {
       "groupName": "astro",
@@ -58,8 +62,12 @@
       "groupSlug": "all-non-major"
     },
     {
-      "description": "Medusa fuera del PR semanal (después de la regla de no-major, que la sustituye): una minor de Medusa puede traer cambios incompatibles (2.23: Express 5, React 19 en el Admin, BullMQ 6) y sin vuelta atrás sobre el mismo Redis. Solo con aprobación en el Dependency Dashboard, en su propio PR; se revisa cada 3–6 meses (o antes con un aviso de seguridad)",
-      "matchPackageNames": ["@medusajs/**", "create-medusa-app"],
+      "description": "Medusa fuera del PR semanal (después de la regla de no-major, que la sustituye): una minor de Medusa puede traer cambios incompatibles (2.23: Express 5, React 19 en el Admin, BullMQ 6) y sin vuelta atrás sobre el mismo Redis. Solo con aprobación en el Dependency Dashboard, en su propio PR; se revisa cada 3–6 meses (o antes con un aviso de seguridad). Incluye el plugin de Meilisearch: cada minor pide una minor concreta de Medusa (2.5.0 → ~2.23 y React 19)",
+      "matchPackageNames": [
+        "@medusajs/**",
+        "create-medusa-app",
+        "@rokmohar/medusa-plugin-meilisearch"
+      ],
       "groupName": "medusa",
       "groupSlug": "medusa",
       "dependencyDashboardApproval": true,
