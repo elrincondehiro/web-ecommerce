@@ -20,8 +20,12 @@
  *   del VALOR de la opción `opcion_fotos` (`muestra`): una por valor, compartida por todos los
  *   productos con ese valor (la última que se sube gana). No va a la galería. Idempotente
  *   (`muestra_fuente` = fichero y tamaño). Se prepara con `pnpm --filter tools-fotos preparar`.
- * - `dry-run`: solo informa, no sube ni modifica nada.
+ * - Muestra del PRODUCTO (correa a medida): `<handle>_muestra.png|webp` = la foto de la muestra
+ *   del selector de color del producto (con transparencia), en la metadata del PRODUCTO (`muestra`).
+ *   La usa `lib/correa.ts`; si no hay, el selector pinta el `color_hex` de la hoja. Idempotente
+ *   (`muestra_fuente`).
  * - La ruta de la carpeta es relativa a apps/backend (o absoluta).
+ * - `dry-run`: solo informa, no sube ni modifica nada.
  */
 import { UPLOAD_FOLDERS, withFolder } from "../lib/upload-folders";
 import { readdir, readFile, stat } from "node:fs/promises";
@@ -41,6 +45,7 @@ import {
   valueSlug,
   planProductImages,
   planSwatches,
+  planProductSwatches,
   SWATCH_KEY,
   SWATCH_SOURCE_KEY,
   sourceFileFromUrl,
@@ -79,13 +84,20 @@ export default async function importImages({ container, args }: ExecArgs) {
     .map((e) => e.name);
   const plan = planProductImages(entries);
   const swatchPlan = planSwatches(entries);
+  const productSwatchPlan = planProductSwatches(entries);
   if (swatchPlan.duplicates.length) {
     logger.warn(`Muestras repetidas (se usa la primera): ${swatchPlan.duplicates.join(", ")}`);
+  }
+  if (productSwatchPlan.duplicates.length) {
+    logger.warn(
+      `Muestras de producto repetidas (se usa la primera): ${productSwatchPlan.duplicates.join(", ")}`,
+    );
   }
   const handles = [
     ...new Set([
       ...plan.products.map((p) => p.handle),
       ...swatchPlan.swatches.map((s) => s.handle),
+      ...productSwatchPlan.swatches.map((s) => s.handle),
     ]),
   ];
   if (plan.ignored.length) {
@@ -126,7 +138,7 @@ export default async function importImages({ container, args }: ExecArgs) {
     );
   }
 
-  const stats = { products: 0, uploaded: 0, skipped: 0, linked: 0, swatches: 0 };
+  const stats = { products: 0, uploaded: 0, skipped: 0, linked: 0, swatches: 0, productSwatches: 0 };
 
   type Product = (typeof products)[number];
   /** Fase O: slug del valor → variantes con ese valor en la opción `metadata.opcion_fotos`. */
@@ -318,6 +330,43 @@ export default async function importImages({ container, args }: ExecArgs) {
     });
   }
 
+  /**
+   * Muestra del PRODUCTO (correa a medida): `<handle>_muestra.png|webp` → metadata del producto.
+   * `updateProductsWorkflow` fusiona la metadata, así que `diseno`, `grupo`, `color_hex`… se
+   * conservan; `correas:sync` tampoco la toca (solo escribe las claves de su hoja).
+   */
+  for (const s of productSwatchPlan.swatches) {
+    const product = byHandle.get(s.handle);
+    if (!product) continue;
+    const fingerprint = `${s.file}:${(await stat(path.join(root, s.file))).size}`;
+    const meta = (product.metadata ?? {}) as Record<string, unknown>;
+    if (!replace && meta[SWATCH_SOURCE_KEY] === fingerprint && meta[SWATCH_KEY]) continue;
+    stats.productSwatches += 1;
+    if (dryRun) continue;
+    const { result } = await uploadFilesWorkflow(container).run({
+      input: {
+        files: [
+          {
+            filename: withFolder(UPLOAD_FOLDERS.swatch, s.file),
+            mimeType: MIME_BY_EXT[path.extname(s.file).toLowerCase()] ?? "image/png",
+            content: (await readFile(path.join(root, s.file))).toString("base64"),
+            access: "public" as const,
+          },
+        ],
+      },
+    });
+    await updateProductsWorkflow(container).run({
+      input: {
+        products: [
+          {
+            id: product.id,
+            metadata: { [SWATCH_KEY]: result[0]!.url, [SWATCH_SOURCE_KEY]: fingerprint },
+          },
+        ],
+      },
+    });
+  }
+
   const queue = [...plan.products];
   const total = queue.length;
   let done = 0;
@@ -334,7 +383,7 @@ export default async function importImages({ container, args }: ExecArgs) {
   logger.info(
     `${dryRun ? "[dry-run] " : ""}Imágenes: ${stats.uploaded} subidas en ${stats.products} productos, ` +
       `${stats.skipped} ya importadas, ${stats.linked} asociaciones nuevas a variantes, ` +
-      `${stats.swatches} muestras de color, ` +
+      `${stats.swatches} muestras de color y ${stats.productSwatches} de producto, ` +
       `${unknown.length} handles desconocidos.`,
   );
   if (!dryRun) await clearMedusaCache(container);

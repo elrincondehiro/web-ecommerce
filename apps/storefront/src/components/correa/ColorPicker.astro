@@ -10,6 +10,10 @@
 // de siempre (lib/live-sync.ts), sin script nuevo.
 // Los colores (clases .sw-*) los pinta <SwatchStyles slot="head"> desde la página (fase 11-3: su
 // hash de CSP tiene que registrarse antes de que Astro escriba el <head>).
+// Foto de la muestra (fase 13, `<handle>_muestra.png` → `metadata.muestra`): si existe, el botón
+// enseña la foto y el color queda debajo; si no, el color de SwatchStyles. <Image> la optimiza en
+// build (bucket en `image.remotePatterns`), como las fotos de producto.
+import { Image } from "astro:assets";
 import { buttonVariants } from "$lib/components/ui/button";
 import { maxKey, maxText, swatchClass, swatchesByMaterial, type CorreaSwatch } from "$lib/correa";
 
@@ -26,7 +30,21 @@ interface Props {
 const { swatches, mode, current, maxM = {}, cta = "A por ella" } = Astro.props;
 const groups = swatchesByMaterial(swatches);
 const label = (s: CorreaSwatch) => `${s.color} · ${s.material}`;
-const swatchBase = "swatch size-9 shrink-0 rounded-full border-2 border-line shadow-xs";
+const swatchBase =
+  "swatch size-9 shrink-0 overflow-hidden rounded-full border-2 border-line shadow-xs";
+/** Foto de la muestra (96 px: cubre el botón de 36–44 px en pantallas 2x); sin ella, el color. */
+const swatchImage = (s: CorreaSwatch) =>
+  s.image
+    ? {
+        src: s.image,
+        width: 96,
+        height: 96,
+        loading: "lazy" as const,
+        decoding: "async" as const,
+        class: "size-full object-cover",
+        alt: "",
+      }
+    : null;
 ---
 
 {mode === "link" ? (
@@ -41,6 +59,7 @@ const swatchBase = "swatch size-9 shrink-0 rounded-full border-2 border-line sha
               title={label(s)}
               class={`${swatchBase} ${swatchClass(s.handle)} ring-2 ring-primary ring-offset-2 ring-offset-background`}
             >
+              {swatchImage(s) && <Image {...swatchImage(s)!} />}
               <span class="sr-only">{label(s)} (elegida)</span>
             </span>
           ) : (
@@ -49,6 +68,7 @@ const swatchBase = "swatch size-9 shrink-0 rounded-full border-2 border-line sha
               title={label(s)}
               class={`${swatchBase} ${swatchClass(s.handle)} hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
             >
+              {swatchImage(s) && <Image {...swatchImage(s)!} />}
               <span class="sr-only">{label(s)}</span>
             </a>
           ),
@@ -81,7 +101,9 @@ const swatchBase = "swatch size-9 shrink-0 rounded-full border-2 border-line sha
                   class={`${swatchBase} ${swatchClass(s.handle)} size-11`}
                   aria-hidden="true"
                   data-dim
-                />
+                >
+                  {swatchImage(s) && <Image {...swatchImage(s)!} />}
+                </span>
                 <span class="font-medium">{s.color}</span>
                 <span class="text-xs text-muted-foreground" data-price={maxKey(s.handle)}>
                   {maxText(maxM[s.handle])}

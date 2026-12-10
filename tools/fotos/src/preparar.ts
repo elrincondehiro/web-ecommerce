@@ -7,7 +7,8 @@
  * - Fotos (`handle_01.jpg`, `handle--valor_01.jpg`): giradas según el EXIF, en sRGB, SIN
  *   metadatos (EXIF, GPS, perfil), lado mayor 2000 px (nunca se amplían), JPEG calidad 88
  *   (mozjpeg, progresivo).
- * - Muestras (`handle--valor_muestra.png`): igual, 400 px, PNG con transparencia.
+ * - Muestras (`handle--valor_muestra.png` del valor y `handle_muestra.png` del producto):
+ *   igual, 400 px, PNG con transparencia.
  * - No recorta: la tienda recorta al cuadrado (al centro) en el build. Avisa de las que no son
  *   cuadradas, para revisarlas. No renombra: lo que no sigue la convención se lista y se salta.
  * - No toca los originales. Si el destino ya tiene el fichero, lo sobrescribe.
@@ -85,7 +86,7 @@ async function main() {
   log(`Fotos: ${photos} · muestras: ${swatches} · ${mb(before)} → ${mb(after)} en ${dst}`);
   if (skipped.length)
     log(
-      `\nSin procesar (no siguen la convención handle_01.jpg / handle--valor_01.jpg / handle--valor_muestra.png):\n  ${skipped.map((s) => s.input).join("\n  ")}`,
+      `\nSin procesar (no siguen la convención handle_01.jpg / handle--valor_01.jpg / handle--valor_muestra.png / handle_muestra.png):\n  ${skipped.map((s) => s.input).join("\n  ")}`,
     );
   if (warnings.length) log(`\nRevisar:\n  ${warnings.join("\n  ")}`);
   log(`\nSiguiente: pnpm --filter backend images:import <ruta a ${dst}> dry-run`);

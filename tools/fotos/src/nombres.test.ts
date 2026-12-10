@@ -18,8 +18,12 @@ test("muestras: siempre PNG", () => {
     output: "arnes--huckleberry_muestra.png",
     kind: "muestra",
   });
-  // La muestra necesita valor
-  assert.equal(plan("arnes_muestra.png").output, null);
+  // La muestra del PRODUCTO (selector de color de la correa): sin valor
+  assert.deepEqual(plan("correa-rojo_MUESTRA.webp"), {
+    input: "correa-rojo_MUESTRA.webp",
+    output: "correa-rojo_muestra.png",
+    kind: "muestra",
+  });
 });
 
 test("lo que no sigue la convención no se procesa", () => {

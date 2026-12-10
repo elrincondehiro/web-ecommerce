@@ -64,6 +64,16 @@ export interface CorreaSwatch {
   color: string;
   material: string;
   hex: string | null;
+  /** Foto de la muestra (`metadata.muestra`, `images:import`): gana sobre `hex`. */
+  image: string | null;
+}
+
+/** URL de la muestra del producto (`images:import`, clave `muestra`): http(s) o del mismo sitio. */
+const URL_OK = /^https?:\/\//i;
+
+export function correaMuestra(product: Pick<StoreProduct, "metadata">): string | null {
+  const v = product.metadata?.["muestra"];
+  return typeof v === "string" && URL_OK.test(v) ? v : null;
 }
 
 export function correaSwatch(p: StoreProduct): CorreaSwatch {
@@ -72,6 +82,7 @@ export function correaSwatch(p: StoreProduct): CorreaSwatch {
     color: correaColor(p) ?? p.title,
     material: correaMaterial(p) ?? "",
     hex: correaHex(p),
+    image: correaMuestra(p),
   };
 }
 

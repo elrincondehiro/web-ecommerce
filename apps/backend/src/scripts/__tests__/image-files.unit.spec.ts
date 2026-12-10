@@ -6,6 +6,8 @@ import {
   imageOrder,
   parseSwatchFileName,
   planSwatches,
+  parseProductSwatchFileName,
+  planProductSwatches,
 } from "../lib/image-files";
 
 describe("parseImageFileName", () => {
@@ -35,6 +37,44 @@ describe("parseImageFileName", () => {
     ]) {
       expect(parseImageFileName(name)).toBeNull();
     }
+  });
+});
+
+describe("muestra del producto (`<handle>_muestra.png`)", () => {
+  it("la reconoce, sin confundirla con la muestra de un valor", () => {
+    expect(parseProductSwatchFileName("correa-rojo-pvc_muestra.png")).toEqual({
+      file: "correa-rojo-pvc_muestra.png",
+      handle: "correa-rojo-pvc",
+    });
+    expect(parseProductSwatchFileName("/fotos/Correa-Roja_MUESTRA.WEBP")).toEqual({
+      file: "/fotos/Correa-Roja_MUESTRA.WEBP",
+      handle: "correa-roja",
+    });
+    // Muestra de un valor (fase 13): no
+    expect(parseProductSwatchFileName("arnes--sea-foam_muestra.png")).toBeNull();
+    // Fotos de la galería y nombres fuera de la convención: no
+    for (const name of ["correa_muestra.jpg", "correa_01.jpg", "correa_muestra.svg", "_muestra.png"]) {
+      expect(parseProductSwatchFileName(name)).toBeNull();
+    }
+  });
+
+  it("planProductSwatches: una por producto y duplicados aparte", () => {
+    const plan = planProductSwatches([
+      "b_muestra.webp",
+      "a_muestra.png",
+      "b_muestra.png",
+      "a_01.jpg",
+      "arnes--x_muestra.png",
+    ]);
+    expect(plan.swatches).toEqual([
+      { file: "a_muestra.png", handle: "a" },
+      { file: "b_muestra.png", handle: "b" },
+    ]);
+    expect(plan.duplicates).toEqual(["b_muestra.webp"]);
+  });
+
+  it("planProductImages no las ignora como ficheros desconocidos", () => {
+    expect(planProductImages(["a_01.jpg", "a_muestra.png"]).ignored).toEqual([]);
   });
 });
 

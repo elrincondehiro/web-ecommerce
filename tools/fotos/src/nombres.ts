@@ -4,6 +4,7 @@
  *   - `<handle>_<XX>.jpg`               foto general (01 = miniatura)
  *   - `<handle>--<valor>_<XX>.jpg`      foto de un valor de opción (Fase O)
  *   - `<handle>--<valor>_muestra.png`   muestra del valor en el selector (transparente)
+ *   - `<handle>_muestra.png`            muestra del PRODUCTO para su selector de color (correas)
  * Se aceptan de entrada .jpg/.jpeg/.png/.webp/.tif/.tiff/.heic: la salida siempre es JPG (fotos)
  * o PNG (muestras).
  */
@@ -22,11 +23,14 @@ const VALUE = "[a-z0-9]+(?:-[a-z0-9]+)*";
 const EXT = "(?:jpe?g|png|webp|tiff?|heic)";
 const PHOTO = new RegExp(`^(${HANDLE})(?:--(${VALUE}))?_(\\d{2})\\.${EXT}$`);
 const SWATCH = new RegExp(`^(${HANDLE})--(${VALUE})_muestra\\.${EXT}$`);
+const PRODUCT_SWATCH = new RegExp(`^(${HANDLE})_muestra\\.${EXT}$`);
 
 export function plan(file: string): Planned {
   const name = file.toLowerCase();
   const sw = SWATCH.exec(name);
   if (sw) return { input: file, output: `${sw[1]}--${sw[2]}_muestra.png`, kind: "muestra" };
+  const ps = PRODUCT_SWATCH.exec(name);
+  if (ps) return { input: file, output: `${ps[1]}_muestra.png`, kind: "muestra" };
   const ph = PHOTO.exec(name);
   if (ph && Number(ph[3]) >= 1) {
     const value = ph[2] ? `--${ph[2]}` : "";
