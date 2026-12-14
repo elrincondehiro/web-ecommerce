@@ -11,7 +11,9 @@ cp -r apps/backend/catalog/plantilla/correas apps/backend/catalog/mis-correas
 # 3. Comprueba (no escribe nada) y carga
 pnpm --filter backend correas:sync catalog/mis-correas dry-run
 pnpm --filter backend correas:sync catalog/mis-correas
-# 4. Fotos: una por producto, como el resto (images:import, correa-rojo-pvc_01.jpg)
+# 4. Fotos: una por producto, como el resto (images:import, correa-rojo-pvc_01.jpg) y,
+#    opcional, la muestra del selector de color: correa-rojo-pvc_muestra.png (PNG con
+#    transparencia; sin ella, el color de color_hex)
 ```
 
 ## Cómo funciona el stock
@@ -59,6 +61,8 @@ Mismas reglas que el importador de catálogo (`../LEEME.md`): CSV UTF-8, separad
 - `handle`: URL `/producto/<handle>/`. **No cambiarlo** (va en los SKU de las variantes).
 - `titulo`, `color`, `material`, `descripcion`.
 - `color_hex` (opcional): el color de la muestra que se pinta en la tienda, en hexadecimal (`#1E5AA8`). Si falta, la muestra sale gris con el nombre del color.
+- Muestra con **foto**: el fichero `correa-rojo-pvc_muestra.png` (PNG/WebP con transparencia, `images:import`) gana
+  sobre `color_hex` en el selector de la ficha y de la landing. Se prepara con `pnpm --filter tools-fotos preparar`.
 - `precio_3m`: euros con IVA de la correa de 3 m con mosquetones estándar. Cada material tiene el suyo (nailon 24, PVC 25).
 - `gramos_m`: gramos por metro de cuerda (PVC 80, nailon 60). Peso de la variante = `peso_fijo_g` + `gramos_m` × largo.
 - `sku_cuerda`: la pieza de la cuerda (`CUERDA-ROJO-PVC`). Una por fila.

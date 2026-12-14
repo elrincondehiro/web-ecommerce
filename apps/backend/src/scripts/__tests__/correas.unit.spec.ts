@@ -189,6 +189,28 @@ describe("correas: plan", () => {
     );
   });
 
+  it("una muestra del producto (`muestra`, images:import) no cuenta como cambio ni se borra", () => {
+    const w = wanted();
+    const muestra = "http://localhost:8334/medusa/muestras/x.png";
+    const db = w.products.map((p) => asDb(p, "cat"));
+    db[0]!.metadata = { ...db[0]!.metadata, muestra };
+    db[1] = { ...db[1]!, title: "Otro título" }; // un cambio real, para ver qué se escribe
+    const plan = planCorreas(w, {
+      pieces: pieces(w),
+      products: db,
+      categoryId: "cat",
+      skuOwners: new Map(),
+    });
+    // Solo el del título: la muestra no es un cambio
+    expect(plan.products.update.map((u) => [u.want.handle, u.changes])).toEqual([
+      [w.products[1]!.handle, ["título"]],
+    ]);
+    // La escritura no incluye `muestra` (ni vacía): Medusa fusiona y la conserva
+    const written = metadataToWrite(db[0]!.metadata, w.products[0]!.metadata);
+    expect(written.muestra).toBeUndefined();
+    expect(written).toEqual(w.products[0]!.metadata);
+  });
+
   it("precio, largo nuevo y kit cambiados", () => {
     const w = wanted();
     const db = w.products.map((p) => asDb(p, "cat"));

@@ -14,6 +14,7 @@ import {
   correaMasks,
   maxLength,
   swatchCss,
+  correaSwatch,
   tableProducts,
   tableVariantIds,
 } from "./correa";
@@ -199,13 +200,32 @@ describe("landing", () => {
 
   it("CSS de las muestras: color por handle y CTA de la elegida (:has)", () => {
     const sw = [
-      { handle: "correa-azul", color: "Azul", material: "Nailon", hex: "#1E5AA8" },
-      { handle: "correa-gris", color: "Gris", material: "Nailon", hex: null },
+      { handle: "correa-azul", color: "Azul", material: "Nailon", hex: "#1E5AA8", image: null },
+      { handle: "correa-gris", color: "Gris", material: "Nailon", hex: null, image: null },
     ];
     expect(swatchCss(sw)).toBe(".sw-correa-azul{--sw:#1E5AA8}");
     expect(swatchCss(sw, true)).toContain(
       '.correa-pick:has([value="correa-gris"]:checked) [data-cta="correa-gris"]{display:inline-flex}',
     );
+  });
+});
+
+describe("muestra con foto (metadata.muestra)", () => {
+  it("la toma del producto si es una URL http(s); si no, null (queda el color)", () => {
+    const p = correa("a");
+    const url = "http://localhost:8334/medusa/muestras/correa-a_muestra.png";
+    expect(correaSwatch({ ...p, metadata: { ...p.metadata, muestra: url } }).image).toBe(url);
+    for (const bad of ["", "muestras/a.png", "javascript:alert(1)", 42]) {
+      expect(correaSwatch({ ...p, metadata: { ...p.metadata, muestra: bad } }).image).toBeNull();
+    }
+    expect(correaSwatch(p).image).toBeNull();
+  });
+
+  it("la foto y el color conviven: swatchCss sigue pintando el color de respaldo", () => {
+    const p = correa("a");
+    const sw = correaSwatch({ ...p, metadata: { ...p.metadata, color_hex: "#1E5AA8" } });
+    expect(sw).toMatchObject({ hex: "#1E5AA8", image: null });
+    expect(swatchCss([sw])).toBe(`.sw-${p.handle}{--sw:#1E5AA8}`);
   });
 });
 

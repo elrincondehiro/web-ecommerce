@@ -48,6 +48,22 @@ export const MIME_BY_EXT: Record<string, string> = {
 export const SWATCH_FILE_RE =
   /^([a-z0-9]+(?:-[a-z0-9]+)*?)--([a-z0-9]+(?:-[a-z0-9]+)*)_muestra\.(png|webp)$/;
 
+/**
+ * Muestra del PRODUCTO: `<handle>_muestra.png|webp` (con transparencia). La usa el diseño que pinta
+ * una muestra de color propia (la correa a medida, `lib/correa.ts`): si el producto la tiene, el
+ * selector enseña la foto; si no, el `color_hex` de su metadata. Se guarda en la metadata del
+ * PRODUCTO (`muestra`), no de un valor de opción (las correas no tienen opción de color).
+ */
+export const PRODUCT_SWATCH_FILE_RE = /^([a-z0-9]+(?:-[a-z0-9]+)*)_muestra\.(png|webp)$/;
+
+/** Muestra del producto, o null si el nombre no lo es (ni es una muestra de valor). */
+export function parseProductSwatchFileName(file: string): { file: string; handle: string } | null {
+  const base = path.basename(file).toLowerCase();
+  if (SWATCH_FILE_RE.test(base)) return null;
+  const match = PRODUCT_SWATCH_FILE_RE.exec(base);
+  return match ? { file, handle: match[1] as string } : null;
+}
+
 export interface ParsedSwatchFile {
   file: string;
   handle: string;
@@ -98,8 +114,8 @@ export function planProductImages(files: string[]): {
   for (const file of files) {
     const parsed = parseImageFileName(file);
     if (!parsed) {
-      // Las muestras (fase 13) van aparte (planSwatches), no son fotos de la galería
-      if (!parseSwatchFileName(file)) ignored.push(file);
+      // Las muestras (fase 13: del valor y del producto) van aparte, no son fotos de la galería
+      if (!parseSwatchFileName(file) && !parseProductSwatchFileName(file)) ignored.push(file);
       continue;
     }
     const positions = byHandle.get(parsed.handle) ?? new Map<string, ParsedImageFile>();
@@ -152,6 +168,25 @@ export function planSwatches(files: string[]): {
     if (seen.has(key)) duplicates.push(file);
     else {
       seen.add(key);
+      swatches.push(s);
+    }
+  }
+  return { swatches, duplicates };
+}
+
+export function planProductSwatches(files: string[]): {
+  swatches: { file: string; handle: string }[];
+  duplicates: string[];
+} {
+  const seen = new Set<string>();
+  const swatches: { file: string; handle: string }[] = [];
+  const duplicates: string[] = [];
+  for (const file of [...files].sort()) {
+    const s = parseProductSwatchFileName(file);
+    if (!s) continue;
+    if (seen.has(s.handle)) duplicates.push(file);
+    else {
+      seen.add(s.handle);
       swatches.push(s);
     }
   }

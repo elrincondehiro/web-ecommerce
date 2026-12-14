@@ -86,7 +86,14 @@ Las descripciones de **productos y categorías** (hoja o Admin) y de **coleccion
 JPEG calidad 88 (las muestras, 400 px en PNG). Avisa de las que no son cuadradas o son pequeñas y lista las que no siguen
 la convención de nombres. No toca los originales.
 
-Las fotos van **por producto**, con `images:import`: ficheros `handle_01.jpg`, `handle_02.jpg`… (dos cifras, de `01` a `99`, en el orden de la galería). `_01` es la miniatura y solo se admite JPG (`.jpg` o `.jpeg`). Fotos de un valor de opción (Fase O): `handle--valor_01.jpg`, ver [selector-fotos](./selector-fotos/LEEME.md). Se suben al bucket (SeaweedFS en dev, R2 en producción), a la carpeta `productos/`. Ya importadas se omiten; importar solo algunas (p. ej. una `_09` nueva) las añade en su posición sin tocar las demás; `replace` las sustituye todas.
+Las fotos van **por producto**, con `images:import`: ficheros `handle_01.jpg`, `handle_02.jpg`… (dos cifras, de `01` a `99`, en el orden de la galería). `_01` es la miniatura y solo se admite JPG (`.jpg` o `.jpeg`). Fotos de un valor de opción (Fase O): `handle--valor_01.jpg`, ver [selector-fotos](./selector-fotos/LEEME.md). Se suben al bucket (SeaweedFS en dev, R2 en producción), a la carpeta `productos/`.
+**Muestras con foto** (PNG/WebP con transparencia, se preparan con `pnpm --filter tools-fotos preparar`):
+
+- `handle--valor_muestra.png`: muestra de un **valor de opción** (`opcion_fotos`): el botón del selector de la ficha.
+- `handle_muestra.png`: muestra del **producto**, para diseños con selector de color propio (hoy, la **correa a medida**).
+  Se guarda en la metadata del producto (`muestra`); sin ella el selector pinta el `color_hex` de la hoja.
+
+Ninguna de las dos va a la galería. Ya importadas se omiten; importar solo algunas (p. ej. una `_09` nueva) las añade en su posición sin tocar las demás; `replace` las sustituye todas.
 
 - **Tamaño**: la tienda genera AVIF/WebP del tamaño de cada sitio (tarjeta 240 px, galería hasta 1200 px). Con el
   script quedan en 2000 px de lado mayor. **Cuadradas** (1:1) para que la rejilla no baile: la tienda recorta al centro.
