@@ -75,6 +75,12 @@ overrides:
   # dompurify (alto, 3-dic-2026: SAFE_FOR_TEMPLATES con <form> anidado): @medusajs/cloud fija 3.4.17
   # (Medusa 2.22.7, fija hasta la revisión de feb-may 2027). Minor; sin dependencias.
   "dompurify@<3.5.0": "3.5.1"
+  # Avisos del 16 y 22-dic-2026 (hacían fallar el audit del PR semanal de Renovate).
+  # vite (crítico: el servidor de desarrollo expuesto permite ejecutar código): @medusajs/admin-bundler
+  # pide ^7.3.7 (Admin de Medusa; solo build y desarrollo). Mismo minor 7.3.
+  "vite@>=7.0.0 <7.3.8": "7.3.8"
+  # axios (prototype pollution al desuscribir): @medusajs/telemetry (desactivada). Misma major 1.
+  "axios@>=1.7.6 <1.21.0": "1.23.0"
   # No es de seguridad (Renovate #87, 6-nov-2026): astro 7.4.7 trae rolldown 1.3, que pide la
   # beta de @emnapi/runtime; pnpm la reutiliza para @astrojs/check (language-server) y `astro
   # check` cae al cerrar («this.bridge.deleteEnv is not a function») y pide instalarlo → falla el
@@ -105,3 +111,10 @@ audit:
     # los patrones son fijos (Vite, Tailwind, Jest, MikroORM CLI, glob de contenido; en runtime,
     # `remotePatterns`/caché de astro.config.mjs). Ningún código propio usa picomatch.
     - GHSA-fc5q-39xc-vjpf
+    # domutils (22-dic-2026, dos avisos altos): CPU excesiva en removeSubsets (con css-select) y
+    # getFeed (RSS/Atom). html-to-text 10.0.1 (la última) → htmlparser2 10.1.0 fija domutils ^3 y
+    # la arreglada es la 4; htmlparser2 11/12 (la que la trae) es ESM y rompe el backend CommonJS
+    # (y html-to-text espera domhandler 5). Solo renderiza nuestras plantillas de email a texto
+    # plano: ni HTML de terceros, ni css-select, ni parseFeed.
+    - GHSA-42h4-gpjh-8xhf
+    - GHSA-67qx-9g9r-35qr
