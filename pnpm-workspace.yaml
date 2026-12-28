@@ -43,7 +43,7 @@ overrides:
   "http-cache-semantics@<=4.2.0": "4.3.0"
   # GHSA moderado: ReDoS con la opción `$data`. Lo traen @medusajs/cli (umzug/@rushstack) y
   # react-email (conf). Misma major 8.
-  "ajv@>=8.0.0 <8.18.0": "8.20.0"
+  "ajv@>=8.0.0 <8.18.0": "8.21.0"
   # GHSA altos (22-oct-2026, PR de la Fase R). Misma major; quitarlas cuando Medusa/Astro las suban
   # (Medusa 2.22.1 sigue con zod 4.2.0 fija, multer ^2.4.0 y express 4 con body-parser ~1.20.5).
   # body-parser: DoS con bytes tras el cuerpo (express 4 de Medusa: todas las peticiones).
@@ -64,17 +64,17 @@ overrides:
   # ws (DoS por pongs) y engine.io (DoS en el upgrade): socket.io del servidor de previsualización
   # de react-email (`email dev`, solo desarrollo). socket.io-adapter y engine.io 6.6.11 fijan
   # ws ~8.21.0: se fuerza la 8.23 (misma major).
-  "ws@>=8.0.0 <8.23.0": "8.23.2"
+  "ws@>=8.0.0 <8.23.0": "8.23.4"
   "engine.io@<6.6.12": "6.6.13"
   # minimatch (compilación cuadrática con comodines largos): glob de @sentry/bundler-plugins (build).
-  "minimatch@>=11.0.0 <=11.0.6": "11.0.13"
+  "minimatch@>=11.0.0 <=11.0.6": "11.0.28"
   # react-router (ReDoS, DoS y prototype pollution): Admin de Medusa (@medusajs/dashboard fija
   # react-router-dom 7.18.2). Mismo minor 7.18; se fuerzan los dos para que vayan a la par.
-  "react-router@>=6.0.0 <7.18.5": "7.18.7"
-  "react-router-dom@>=7.0.0 <7.18.5": "7.18.7"
+  "react-router@>=6.0.0 <7.18.5": "7.18.8"
+  "react-router-dom@>=7.0.0 <7.18.5": "7.18.8"
   # dompurify (alto, 3-dic-2026: SAFE_FOR_TEMPLATES con <form> anidado): @medusajs/cloud fija 3.4.17
   # (Medusa 2.22.7, fija hasta la revisión de feb-may 2027). Minor; sin dependencias.
-  "dompurify@<3.5.0": "3.5.1"
+  "dompurify@<3.5.0": "3.5.2"
   # Avisos del 16 y 22-dic-2026 (hacían fallar el audit del PR semanal de Renovate).
   # vite (crítico: el servidor de desarrollo expuesto permite ejecutar código): @medusajs/admin-bundler
   # pide ^7.3.7 (Admin de Medusa; solo build y desarrollo). Mismo minor 7.3.
